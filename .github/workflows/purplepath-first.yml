@@ -1,0 +1,9 @@
+# Does nothing. When it ends, GitHub starts purplepath-claims by workflow_run.
+name: purplepath-first
+on: workflow_dispatch
+permissions: {}
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo done
