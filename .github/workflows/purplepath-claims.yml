@@ -1,0 +1,29 @@
+# Prints what GitHub's token says for each way a job can start. It prints the claims and
+# never the token, signs in to nothing and changes nothing.
+name: purplepath-claims
+on:
+  push:
+  pull_request:
+  pull_request_target:
+  workflow_dispatch:
+  issue_comment:
+    types: [created]
+  release:
+    types: [published]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_run:
+    workflows: [purplepath-first]
+    types: [completed]
+permissions:
+  id-token: write
+jobs:
+  claims:
+    runs-on: ubuntu-latest
+    steps:
+      - name: What the token says
+        run: |
+          curl -sS -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=purplepath-test" |
+            jq -r '.value | split(".")[1] | gsub("-"; "+") | gsub("_"; "/") | @base64d
+              | fromjson | {event_name, sub, ref, environment, job_workflow_ref, repository, actor}'
